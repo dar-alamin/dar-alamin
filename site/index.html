@@ -24,7 +24,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:6}
 .hbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
-.logo{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.logo{width:60px;height:60px;border-radius:12px;background:#fff;padding:4px;display:grid;place-items:center;overflow:hidden;flex:none}
 .logo img{width:100%;height:100%;object-fit:contain}
 .brand b{font:700 20px/1.2 "Reem Kufi",sans-serif;display:block}
 .brand small{font-size:13px;opacity:.8}
@@ -114,7 +114,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header>
   <div class="wrap hbar">
     <a class="brand" href="#home">
-      <span class="logo" id="logo"><svg viewBox="0 0 52 52" width="52" height="52" aria-label="شعار مؤقت"><circle cx="26" cy="26" r="24" fill="#0d5a3c"/><path d="M14 34c4-2 8-2 12 0 4-2 8-2 12 0V18c-4-2-8-2-12 0-4-2-8-2-12 0z" fill="#fff"/><path d="M26 18v16" stroke="#0d5a3c" stroke-width="1.5"/></svg></span>
+      <span class="logo" id="logo"><img src="logo.png" alt="شعار دار الأمين للنشر"></span>
       <span><b>دار الأمين</b><small>للنشر والإعلام</small></span>
     </a>
     <nav id="tabs">
