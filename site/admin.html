@@ -50,7 +50,15 @@ ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
 
 <section id="login" class="card" hidden>
   <h1>تسجيل الدخول</h1>
-  <p>تُحفظ التعديلات مباشرة في مستودع الموقع على GitHub، لذلك يحتاج الدخول إلى «مفتاح وصول» من حساب GitHub الذي يملك الموقع.</p>
+  <div id="pwbox">
+    <label for="u">اسم المستخدم</label><input id="u" autocomplete="username" dir="auto">
+    <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="remember2" type="checkbox" style="width:auto" checked> تذكّرني على هذا الجهاز</label>
+    <p style="margin-top:14px"><button class="btn" id="go2">دخول</button></p>
+    <div id="perr" class="err" hidden></div>
+  </div>
+  <details id="tokbox" style="margin-top:18px"><summary>الدخول بمفتاح الوصول</summary>
+  <p>تُحفظ التعديلات مباشرة في مستودع الموقع على GitHub، لذلك يحتاج هذا الدخول إلى «مفتاح وصول» من حساب GitHub الذي يملك الموقع.</p>
   <label for="tok">مفتاح الوصول (Token)</label>
   <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
   <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="remember" type="checkbox" style="width:auto" checked> تذكّرني على هذا الجهاز</label>
@@ -66,6 +74,7 @@ ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
       <li>اضغط «Generate token»، وانسخ المفتاح والصقه هنا.</li>
     </ol>
     <p class="hint">احتفظ بالمفتاح لنفسك ولا ترسله لأحد؛ من يملكه يستطيع تعديل الموقع.</p>
+  </details>
   </details>
 </section>
 
@@ -113,6 +122,17 @@ ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
       <div><label for="s_wan">اسم حساب الواتساب</label><input id="s_wan" dir="ltr"></div>
       <div><label for="s_tg">معرّف التيليغرام (بدون @)</label><input id="s_tg" dir="ltr"></div>
     </div>
+  </div>
+<div class="card" id="credCard" hidden>
+    <h2>اسم المستخدم وكلمة السر</h2>
+    <p id="credState" class="hint" style="font-size:15px"></p>
+    <div class="row">
+      <div><label for="c_u">اسم المستخدم</label><input id="c_u" autocomplete="username" dir="auto"></div>
+      <div><label for="c_p">كلمة السر</label><input id="c_p" type="password" autocomplete="new-password"></div>
+      <div><label for="c_p2">تأكيد كلمة السر</label><input id="c_p2" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="hint">اختر كلمة سر قوية: 12 حرفاً على الأقل، فيها أحرف وأرقام. كلمة السر تحمي مفتاح الوصول بالتشفير، ولا تُحفظ في أي مكان.</p>
+    <p style="margin-top:14px"><button class="btn" id="credSave">حفظ بيانات الدخول</button></p>
   </div>
 </section>
 <div id="msg"></div>
@@ -216,13 +236,48 @@ $('#save').addEventListener('click',async()=>{
 $('#revert').addEventListener('click',async()=>{$('#msg').innerHTML='';try{await load();showMsg('أُعيد تحميل آخر نسخة منشورة.',true)}catch(e){showMsg('تعذّر التحميل: '+e.message,false)}});
 $('#logout').addEventListener('click',()=>{if(dirty&&$('#logout').dataset.sure!=='1'){$('#logout').dataset.sure='1';$('#logout').textContent='توجد تعديلات غير منشورة، اضغط مجدداً للخروج';return;}store.del('dar_tok');location.reload();});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+const enc=new TextEncoder();
+const toB=u8=>{let s='';u8.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const fromB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kdf(u,p,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(u.trim().toLowerCase()+'\u0000'+p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(u,p,tok){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await kdf(u,p,salt,iter);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(tok)));return {v:1,iter,salt:toB(salt),iv:toB(iv),ct:toB(ct)};}
+async function unseal(u,p,o){const k=await kdf(u,p,fromB(o.salt),o.iter);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(o.iv)},k,fromB(o.ct)));}
+let KEYFILE=null;
+async function getKeyFile(){try{const r=await fetch('admin-key.json?t='+Date.now());if(r.ok)return await r.json()}catch(_){}return null}
+$('#go2').addEventListener('click',async()=>{
+  const u=$('#u').value,p=$('#pw').value;if(!u.trim()||!p)return;$('#go2').disabled=true;$('#perr').hidden=true;$('#go2').textContent='جارٍ التحقق…';
+  try{
+    if(!KEYFILE)KEYFILE=await getKeyFile();
+    if(!KEYFILE)throw new Error('لم يُفعَّل الدخول باسم المستخدم بعد. ادخل بمفتاح الوصول أولاً، ثم أنشئ اسم المستخدم وكلمة السر من داخل اللوحة.');
+    let tok;try{tok=await unseal(u,p,KEYFILE)}catch(_){throw new Error('اسم المستخدم أو كلمة السر غير صحيحة.')}
+    try{await enter(tok,$('#remember2').checked)}catch(e){throw new Error('صحّت كلمة السر، لكن مفتاح الوصول المحفوظ لم يعد يعمل (ربما انتهت مدته). ادخل بمفتاح جديد ثم أعد حفظ اسم المستخدم وكلمة السر. التفاصيل: '+e.message)}
+  }catch(e){$('#perr').textContent=e.message;$('#perr').hidden=false;}
+  $('#go2').disabled=false;$('#go2').textContent='دخول';
+});
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go2').click()});
+$('#credSave').addEventListener('click',async()=>{
+  const u=$('#c_u').value.trim(),p=$('#c_p').value,p2=$('#c_p2').value;
+  if(!u)return showMsg('اكتب اسم المستخدم.',false);
+  if(p.length<12||!/\d/.test(p)||!/\D/.test(p))return showMsg('كلمة السر يجب أن تكون 12 حرفاً على الأقل وفيها أحرف وأرقام.',false);
+  if(p!==p2)return showMsg('كلمتا السر غير متطابقتين.',false);
+  const b=$('#credSave');b.disabled=true;b.textContent='جارٍ الحفظ…';
+  try{
+    const obj=await seal(u,p,TOKEN);const path=DIR+'admin-key.json';const ex=await gh(path);
+    await gh(path,{method:'PUT',body:JSON.stringify({message:'تحديث بيانات الدخول',content:b64(JSON.stringify(obj)),branch:BR,...(ex?{sha:ex.sha}:{})})});
+    KEYFILE=obj;$('#c_p').value=$('#c_p2').value='';credState(true);
+    showMsg('تم حفظ اسم المستخدم وكلمة السر. بعد دقيقة أو دقيقتين تستطيع الدخول بهما من أي جهاز.',true);
+  }catch(e){showMsg('تعذّر الحفظ: '+e.message,false)}
+  b.disabled=false;b.textContent='حفظ بيانات الدخول';
+});
+function credState(on){$('#credState').textContent=on?'الدخول باسم المستخدم وكلمة السر مفعّل. يمكنك تغييرهما هنا في أي وقت.':'لم تُفعَّل بعد. اختر اسم مستخدم وكلمة سر لتدخل بهما من أي جهاز بدل مفتاح الوصول.';}
 async function enter(tok,remember){
   TOKEN=tok;
   const repo=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
   if(!repo.ok)throw new Error('المفتاح غير صحيح أو لا يملك صلاحية على المستودع.');
   const j=await repo.json();if(j.permissions&&!j.permissions.push)throw new Error('المفتاح لا يملك صلاحية الكتابة (Contents: Read and write).');
   if(remember)store.set('dar_tok',tok);
-  await load();$('#login').hidden=true;$('#app').hidden=false;$('#bar').hidden=false;
+  await load();$('#login').hidden=true;$('#app').hidden=false;$('#bar').hidden=false;$('#credCard').hidden=false;if(!KEYFILE)KEYFILE=await getKeyFile();credState(!!KEYFILE);
 }
 $('#go').addEventListener('click',async()=>{
   const t=$('#tok').value.trim();if(!t)return;$('#go').disabled=true;$('#lerr').hidden=true;
