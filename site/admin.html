@@ -231,7 +231,7 @@ $('#save').addEventListener('click',async()=>{
     const r=await gh(DIR+'books.json',{method:'PUT',body:JSON.stringify({message:'تحديث الكتب من لوحة الإدارة',content:b64(JSON.stringify(data,null,1)),sha,branch:BR})});
     sha=r.content.sha;setDirty(false);renderList();
     showMsg('تم النشر. تظهر التعديلات في الموقع خلال دقيقة أو دقيقتين.',true);
-  }catch(err){btn.disabled=false;$('#st').textContent='لم يكتمل النشر';showMsg(/409/.test(err.message)?'تغيّر الموقع من مكان آخر. اضغط «تراجع عن التعديلات» لتحميل آخر نسخة ثم أعد التعديل.':'تعذّر النشر: '+err.message,false);}
+  }catch(err){btn.disabled=false;$('#st').textContent='لم يكتمل النشر';showMsg(/403/.test(err.message)?W403:/409/.test(err.message)?'تغيّر الموقع من مكان آخر. اضغط «تراجع عن التعديلات» لتحميل آخر نسخة ثم أعد التعديل.':'تعذّر النشر: '+err.message,false);}
 });
 $('#revert').addEventListener('click',async()=>{$('#msg').innerHTML='';try{await load();showMsg('أُعيد تحميل آخر نسخة منشورة.',true)}catch(e){showMsg('تعذّر التحميل: '+e.message,false)}});
 $('#logout').addEventListener('click',()=>{if(dirty&&$('#logout').dataset.sure!=='1'){$('#logout').dataset.sure='1';$('#logout').textContent='توجد تعديلات غير منشورة، اضغط مجدداً للخروج';return;}store.del('dar_tok');location.reload();});
@@ -244,6 +244,7 @@ async function kdf(u,p,salt,iter){const base=await crypto.subtle.importKey('raw'
 async function seal(u,p,tok){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await kdf(u,p,salt,iter);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(tok)));return {v:1,iter,salt:toB(salt),iv:toB(iv),ct:toB(ct)};}
 async function unseal(u,p,o){const k=await kdf(u,p,fromB(o.salt),o.iter);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(o.iv)},k,fromB(o.ct)));}
 let KEYFILE=null;
+const W403='المفتاح يستطيع القراءة لكنه لا يملك صلاحية الكتابة. افتح إعدادات المفتاح على GitHub، وفي Permissions اجعل Contents على Read and write، ثم احفظ وأعد المحاولة هنا.';
 async function getKeyFile(){try{const r=await fetch('admin-key.json?t='+Date.now());if(r.ok)return await r.json()}catch(_){}return null}
 $('#go2').addEventListener('click',async()=>{
   const u=$('#u').value,p=$('#pw').value;if(!u.trim()||!p)return;$('#go2').disabled=true;$('#perr').hidden=true;$('#go2').textContent='جارٍ التحقق…';
@@ -267,7 +268,7 @@ $('#credSave').addEventListener('click',async()=>{
     await gh(path,{method:'PUT',body:JSON.stringify({message:'تحديث بيانات الدخول',content:b64(JSON.stringify(obj)),branch:BR,...(ex?{sha:ex.sha}:{})})});
     KEYFILE=obj;$('#c_p').value=$('#c_p2').value='';credState(true);
     showMsg('تم حفظ اسم المستخدم وكلمة السر. بعد دقيقة أو دقيقتين تستطيع الدخول بهما من أي جهاز.',true);
-  }catch(e){showMsg('تعذّر الحفظ: '+e.message,false)}
+  }catch(e){showMsg(/403/.test(e.message)?W403:'تعذّر الحفظ: '+e.message,false)}
   b.disabled=false;b.textContent='حفظ بيانات الدخول';
 });
 function credState(on){$('#credState').textContent=on?'الدخول باسم المستخدم وكلمة السر مفعّل. يمكنك تغييرهما هنا في أي وقت.':'لم تُفعَّل بعد. اختر اسم مستخدم وكلمة سر لتدخل بهما من أي جهاز بدل مفتاح الوصول.';}
