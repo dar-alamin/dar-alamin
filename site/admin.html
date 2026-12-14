@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الإدارة – دار الأمين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#10201a;--mute:#5a6b63;--green:#0d5a3c;--deep:#0a3f2b;--red:#d9432b;--line:#dfe4df;--sand:#f3ead8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{background:var(--deep);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font:700 20px "Reem Kufi",sans-serif}
+header a{color:#cfe3d8;margin-inline-start:auto;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 120px}
+h1,h2,h3{font-family:"Reem Kufi",sans-serif;margin:0 0 12px;line-height:1.25}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+input,select,textarea{width:100%;font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:8px;border:0;background:var(--green);color:#fff;font:600 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn.red{background:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.item img,.item .ph{width:56px;height:80px;object-fit:cover;border-radius:4px;background:var(--sand)}
+.item b{display:block}
+.item small{color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--deep);padding:12px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .st{color:#e6efe9;font-size:14px;margin-inline-end:auto}
+.dirty .st{color:#ffd36b}
+.cv{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.cv img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--sand)}
+.err{background:#fde8e4;color:#8a1f10;padding:10px 14px;border-radius:8px;margin-top:12px}
+.ok{background:#e3f4ea;color:#0a3f2b;padding:10px 14px;border-radius:8px;margin-top:12px}
+ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
+@media(max-width:600px){.item{grid-template-columns:48px minmax(0,1fr)}.item .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><b>لوحة إدارة دار الأمين</b><a href="./">عرض الموقع ←</a></header>
+<main>
+
+<section id="login" class="card" hidden>
+  <h1>تسجيل الدخول</h1>
+  <p>تُحفظ التعديلات مباشرة في مستودع الموقع على GitHub، لذلك يحتاج الدخول إلى «مفتاح وصول» من حساب GitHub الذي يملك الموقع.</p>
+  <label for="tok">مفتاح الوصول (Token)</label>
+  <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="remember" type="checkbox" style="width:auto" checked> تذكّرني على هذا الجهاز</label>
+  <p style="margin-top:14px"><button class="btn" id="go">دخول</button></p>
+  <div id="lerr" class="err" hidden></div>
+  <details style="margin-top:18px"><summary>كيف أحصل على مفتاح الوصول؟ (مرة واحدة فقط)</summary>
+    <ol class="steps">
+      <li>سجّل الدخول إلى GitHub بحساب <b dir="ltr">dar-alamin</b>.</li>
+      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح جديد</a>.</li>
+      <li>اكتب اسماً مثل «إدارة الموقع»، واختر مدة الصلاحية.</li>
+      <li>في «Repository access» اختر «Only select repositories» ثم اختر مستودع <b dir="ltr">dar-alamin</b>.</li>
+      <li>في «Permissions» افتح «Contents» واختر «Read and write».</li>
+      <li>اضغط «Generate token»، وانسخ المفتاح والصقه هنا.</li>
+    </ol>
+    <p class="hint">احتفظ بالمفتاح لنفسك ولا ترسله لأحد؛ من يملكه يستطيع تعديل الموقع.</p>
+  </details>
+</section>
+
+<section id="app" hidden>
+  <div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <h2 style="margin:0;margin-inline-end:auto">الكتب</h2>
+      <button class="btn" id="add">+ إضافة كتاب</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="card" id="editor" hidden>
+    <h2 id="edTitle">تعديل كتاب</h2>
+    <div class="cv"><img id="cvImg" alt=""><div><label for="cvFile">صورة الغلاف (الوجه الأمامي)</label><input id="cvFile" type="file" accept="image/*"><p class="hint">تُصغَّر الصورة تلقائياً.</p></div></div>
+    <div class="row">
+      <div><label for="f_t">عنوان الكتاب *</label><input id="f_t" required></div>
+      <div><label for="f_st">العنوان الفرعي</label><input id="f_st"></div>
+    </div>
+    <div class="row">
+      <div><label for="f_by">الصفة</label><select id="f_by"><option>تأليف</option><option>إعداد</option><option>بقلم</option><option>ترجمة</option></select></div>
+      <div><label for="f_a">المؤلف أو الجهة *</label><input id="f_a"></div>
+      <div><label for="f_c">التصنيف</label><input id="f_c" list="cats"><datalist id="cats"></datalist></div>
+    </div>
+    <div class="row">
+      <div><label for="f_p">سعر النسخة الإلكترونية (دينار)</label><input id="f_p" type="number" min="0" step="250" dir="ltr"></div>
+      <div><label for="f_pp">سعر النسخة الورقية (دينار)</label><input id="f_pp" type="number" min="0" step="250" dir="ltr"><p class="hint">اتركه فارغاً إن لم تتوفر نسخة ورقية.</p></div>
+    </div>
+    <label for="f_meta">معلومات تظهر تحت العنوان</label><textarea id="f_meta" style="min-height:70px"></textarea><p class="hint">سطر لكل معلومة، مثل: 131 صفحة</p>
+    <label for="f_d">نبذة قصيرة</label><input id="f_d">
+    <label for="f_about">عن الكتاب</label><textarea id="f_about" style="min-height:160px"></textarea><p class="hint">اترك سطراً فارغاً بين كل فقرة وأخرى.</p>
+    <div class="row">
+      <div><label for="f_chT">عنوان قائمة الفصول</label><input id="f_chT" placeholder="فصول الكتاب"></div>
+    </div>
+    <label for="f_ch">الفصول</label><textarea id="f_ch" style="min-height:140px"></textarea><p class="hint">سطر لكل فصل. لإضافة تاريخ تحت الفصل اكتب بعده علامة | ثم التاريخ.</p>
+    <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="edOk">تم</button><button class="btn alt" id="edCancel">إلغاء</button></p>
+    <div id="ederr" class="err" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2>بيانات الشراء والتواصل</h2>
+    <div class="row">
+      <div><label for="s_card">رقم البطاقة للتحويل</label><input id="s_card" dir="ltr"></div>
+      <div><label for="s_wa">رقم الواتساب مع مفتاح الدولة</label><input id="s_wa" dir="ltr" placeholder="9647701234567"><p class="hint">إذا كُتب الرقم يظهر زر الواتساب أولاً.</p></div>
+      <div><label for="s_wan">اسم حساب الواتساب</label><input id="s_wan" dir="ltr"></div>
+      <div><label for="s_tg">معرّف التيليغرام (بدون @)</label><input id="s_tg" dir="ltr"></div>
+    </div>
+  </div>
+</section>
+<div id="msg"></div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <span class="st" id="st">لا توجد تعديلات</span>
+  <button class="btn red" id="save" disabled>حفظ ونشر</button>
+  <button class="btn alt sm" id="revert" disabled>تراجع عن التعديلات</button>
+  <button class="btn alt sm" id="logout">تسجيل الخروج</button>
+</div>
+
+<script>
+{
+const REPO='dar-alamin/dar-alamin',BR='main',DIR='site/',API='https://api.github.com/repos/'+REPO+'/contents/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+let TOKEN='',data=null,sha='',pending={},editing=-1,dirty=false;
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  const r=await fetch(API+path+(opt.method?'':'?ref='+BR+'&t='+Date.now()),{...opt,headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===404&&!opt.method)return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(r.status+' '+m)}
+  return r.json();
+}
+function setDirty(v){dirty=v;$('#bar').classList.toggle('dirty',v);$('#st').textContent=v?'توجد تعديلات لم تُنشر بعد':'لا توجد تعديلات';$('#save').disabled=!v;$('#revert').disabled=!v;}
+function showMsg(t,ok){$('#msg').innerHTML=`<div class="${ok?'ok':'err'}">${esc(t)}</div>`;}
+async function load(){
+  const f=await gh(DIR+'books.json');
+  if(!f)throw new Error('لم يُعثر على ملف الكتب');
+  sha=f.sha;data=JSON.parse(unb64(f.content));pending={};
+  const s=data.settings||(data.settings={});
+  $('#s_card').value=s.card||'';$('#s_wa').value=s.whatsappNumber||'';$('#s_wan').value=s.whatsappName||'';$('#s_tg').value=s.telegram||'';
+  closeEd();renderList();setDirty(false);
+}
+function renderList(){
+  const B=data.books;
+  $('#cats').innerHTML=[...new Set(B.map(b=>b.c).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#list').innerHTML=B.map((b,i)=>{const src=pending[b.id]?pending[b.id].url:b.img;return `<div class="item">${src?`<img src="${esc(src)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(b.t)}</b><small>${esc(b.a)} · ${b.p?fmt(b.p)+' د.ع':'بلا سعر'}${b.pp?' · ورقي '+fmt(b.pp):''}</small></div><div class="acts"><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn alt sm" data-up="${i}" ${i?'':'disabled'} aria-label="تحريك للأعلى">↑</button><button class="btn alt sm" data-dn="${i}" ${i<B.length-1?'':'disabled'} aria-label="تحريك للأسفل">↓</button><button class="btn alt sm" data-del="${i}" style="color:#b3261e;border-color:#b3261e">حذف</button></div></div>`}).join('')||'<p>لا توجد كتب بعد.</p>';
+}
+const F=k=>$('#f_'+k);
+function openEd(i){
+  editing=i;const b=i>=0?data.books[i]:{by:'تأليف',meta:[],about:[],ch:[],chT:'فصول الكتاب'};
+  $('#edTitle').textContent=i>=0?'تعديل: '+b.t:'إضافة كتاب جديد';
+  F('t').value=b.t||'';F('st').value=b.st||'';F('by').value=b.by||'تأليف';F('a').value=b.a||'';F('c').value=b.c||'';
+  F('p').value=b.p||'';F('pp').value=b.pp||'';F('meta').value=(b.meta||[]).join('\n');F('d').value=b.d||'';
+  F('about').value=(b.about||[]).join('\n\n');F('chT').value=b.chT||'';F('ch').value=(b.ch||[]).map(([t,d])=>d?t+' | '+d:t).join('\n');
+  $('#cvFile').value='';$('#cvImg').src=(b.id&&pending[b.id]?pending[b.id].url:b.img)||'';$('#cvImg').dataset.newid='';
+  $('#ederr').hidden=true;$('#editor').hidden=false;$('#editor').scrollIntoView({behavior:'smooth'});
+}
+function closeEd(){editing=-1;$('#editor').hidden=true;}
+let newCover=null;
+$('#cvFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const k=Math.min(1,640/img.width,960/img.height);const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.82);newCover={url,b64:url.split(',')[1]};$('#cvImg').src=url;URL.revokeObjectURL(img.src);};
+  img.onerror=()=>{$('#ederr').textContent='تعذّرت قراءة الصورة.';$('#ederr').hidden=false;};
+  img.src=URL.createObjectURL(f);
+});
+$('#edOk').addEventListener('click',()=>{
+  const t=F('t').value.trim(),a=F('a').value.trim();
+  if(!t||!a){$('#ederr').textContent='اكتب عنوان الكتاب واسم المؤلف أو الجهة.';$('#ederr').hidden=false;return;}
+  const old=editing>=0?data.books[editing]:null;
+  const id=old?old.id:'b'+Date.now().toString(36);
+  const n=v=>{const x=parseInt(String(v).replace(/\D/g,''),10);return x>0?x:null};
+  const b={id,t,st:F('st').value.trim(),a,by:F('by').value,c:F('c').value.trim(),meta:F('meta').value.split('\n').map(s=>s.trim()).filter(Boolean),p:n(F('p').value),pp:n(F('pp').value),d:F('d').value.trim(),about:F('about').value.split(/\n\s*\n/).map(s=>s.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean),chT:F('chT').value.trim()||'فصول الكتاب',ch:F('ch').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const [x,y]=s.split('|');return [x.trim(),(y||'').trim()]}),img:old?old.img:''};
+  if(newCover){pending[id]=newCover;b.img='covers/'+id+'.jpg';newCover=null;}
+  if(!b.img){$('#ederr').textContent='أضف صورة الغلاف.';$('#ederr').hidden=false;return;}
+  if(old)data.books[editing]=b;else data.books.unshift(b);
+  closeEd();renderList();setDirty(true);showMsg('تم حفظ الكتاب في المسودة. اضغط «حفظ ونشر» ليظهر في الموقع.',true);
+});
+$('#edCancel').addEventListener('click',()=>{newCover=null;closeEd();});
+$('#add').addEventListener('click',()=>{newCover=null;openEd(-1)});
+$('#list').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const B=data.books;
+  if(t.dataset.ed){newCover=null;openEd(+t.dataset.ed);return;}
+  if(t.dataset.up){const i=+t.dataset.up;[B[i-1],B[i]]=[B[i],B[i-1]];}
+  else if(t.dataset.dn){const i=+t.dataset.dn;[B[i+1],B[i]]=[B[i],B[i+1]];}
+  else if(t.dataset.del){const i=+t.dataset.del;
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='تأكيد الحذف؟';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='حذف'}},4000);return;}
+    const [gone]=B.splice(i,1);delete pending[gone.id];if(editing===i)closeEd();}
+  renderList();setDirty(true);
+});
+['s_card','s_wa','s_wan','s_tg'].forEach(id=>$('#'+id).addEventListener('input',()=>{const s=data.settings;s.card=$('#s_card').value.trim();s.whatsappNumber=$('#s_wa').value.replace(/\D/g,'');s.whatsappName=$('#s_wan').value.trim();s.telegram=$('#s_tg').value.trim().replace(/^@/,'');setDirty(true);}));
+$('#save').addEventListener('click',async()=>{
+  const btn=$('#save');btn.disabled=true;$('#st').textContent='جارٍ النشر…';
+  try{
+    for(const [id,c] of Object.entries(pending)){
+      if(!data.books.some(b=>b.id===id))continue;
+      const path=DIR+'covers/'+id+'.jpg';const ex=await gh(path);
+      await gh(path,{method:'PUT',body:JSON.stringify({message:'غلاف كتاب',content:c.b64,branch:BR,...(ex?{sha:ex.sha}:{})})});
+      delete pending[id];
+    }
+    const r=await gh(DIR+'books.json',{method:'PUT',body:JSON.stringify({message:'تحديث الكتب من لوحة الإدارة',content:b64(JSON.stringify(data,null,1)),sha,branch:BR})});
+    sha=r.content.sha;setDirty(false);renderList();
+    showMsg('تم النشر. تظهر التعديلات في الموقع خلال دقيقة أو دقيقتين.',true);
+  }catch(err){btn.disabled=false;$('#st').textContent='لم يكتمل النشر';showMsg(/409/.test(err.message)?'تغيّر الموقع من مكان آخر. اضغط «تراجع عن التعديلات» لتحميل آخر نسخة ثم أعد التعديل.':'تعذّر النشر: '+err.message,false);}
+});
+$('#revert').addEventListener('click',async()=>{$('#msg').innerHTML='';try{await load();showMsg('أُعيد تحميل آخر نسخة منشورة.',true)}catch(e){showMsg('تعذّر التحميل: '+e.message,false)}});
+$('#logout').addEventListener('click',()=>{if(dirty&&$('#logout').dataset.sure!=='1'){$('#logout').dataset.sure='1';$('#logout').textContent='توجد تعديلات غير منشورة، اضغط مجدداً للخروج';return;}store.del('dar_tok');location.reload();});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+async function enter(tok,remember){
+  TOKEN=tok;
+  const repo=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
+  if(!repo.ok)throw new Error('المفتاح غير صحيح أو لا يملك صلاحية على المستودع.');
+  const j=await repo.json();if(j.permissions&&!j.permissions.push)throw new Error('المفتاح لا يملك صلاحية الكتابة (Contents: Read and write).');
+  if(remember)store.set('dar_tok',tok);
+  await load();$('#login').hidden=true;$('#app').hidden=false;$('#bar').hidden=false;
+}
+$('#go').addEventListener('click',async()=>{
+  const t=$('#tok').value.trim();if(!t)return;$('#go').disabled=true;$('#lerr').hidden=true;
+  try{await enter(t,$('#remember').checked)}catch(e){$('#lerr').textContent=e.message;$('#lerr').hidden=false;TOKEN='';}
+  $('#go').disabled=false;
+});
+const saved=store.get('dar_tok');
+if(saved)enter(saved,true).catch(()=>{store.del('dar_tok');$('#login').hidden=false;});else $('#login').hidden=false;
+}
+</script>
+</body>
+</html>
