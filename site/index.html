@@ -182,7 +182,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="v-contact" class="band" hidden><div class="wrap two">
   <div>
     <h2>تواصل معنا</h2>
-    <p class="lead">للاستفسار عن الكتب أو لطلب نسختك، راسلنا وسنعود إليك.</p>
+    <p class="lead">للطلب والاستفسار عن الكتب، تواصل معنا على الرقم التالي.</p>
   </div>
   <div class="panel" id="contactBox"></div>
 </div></section>
@@ -209,13 +209,9 @@ const opts=b=>[['نسخة إلكترونية PDF',b.p],['نسخة ورقية م�
 const cover=(b,i)=>b.img?`<button class="cover img" data-i="${i}" aria-label="${esc(b.t)}"><img src="${esc(b.img)}" alt="غلاف كتاب ${esc(b.t)}"></button>`:`<button class="cover" data-i="${i}" style="background:linear-gradient(160deg,${col(b.c)},color-mix(in srgb,${col(b.c)} 70%,#000))" aria-label="${esc(b.t)}"><span><small>${esc(b.c)}</small><b>${esc(b.t)}</b></span><i></i><small>${esc(b.a)}</small></button>`;
 const wa=()=>String(S.whatsappNumber||'').replace(/\D/g,'');
 function contact(label){
-  const btns=[];
-  if(wa())btns.push(`<a class="btn" href="https://wa.me/${wa()}" target="_blank" rel="noopener">${label} عبر واتساب</a>`);
-  if(S.telegram)btns.push(`<a class="btn${wa()?' alt':''}" href="https://t.me/${encodeURIComponent(S.telegram)}" target="_blank" rel="noopener">${label} عبر تيليغرام</a>`);
-  const lines=[];
-  if(wa()||S.whatsappName)lines.push(`واتساب: <b dir="ltr">${esc(wa()?'+'+wa():S.whatsappName)}</b>`);
-  if(S.telegram)lines.push(`تيليغرام: <b dir="ltr">@${esc(S.telegram)}</b>`);
-  return `<p style="margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap">${btns.join('')}</p><p style="margin:0">${lines.join('<br>')}</p>`;
+  const ph=String(S.phone||'').trim();if(!ph)return '';
+  const tel=ph.replace(/[^\d+]/g,'');
+  return `<p style="margin:0 0 6px">${label==='راسلنا'?'للطلب والاستفسار':'رقم الطلب والاستفسار'}</p><p class="num" dir="ltr" style="text-align:right">${esc(ph)}</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:${esc(tel)}">اتصل بنا</a></p>`;
 }
 function render(){
   const q=$('#q').value.trim();
@@ -235,9 +231,9 @@ function bookPage(b){
   <div class="two" style="margin-top:44px"><div><h2>عن الكتاب</h2>${(b.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     ${(b.ch||[]).length?`<div class="panel"><h3 style="margin-bottom:10px">${esc(b.chT||'فصول الكتاب')}</h3><ol class="chap">${b.ch.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`).join('')}</ol></div>`:''}</div>
   <div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
-    <ol class="steps"><li>حوّل ثمن النسخة إلى رقم البطاقة${o.length?': '+o.map(([l,p])=>`<b>${esc(p)}</b> لل${esc(l)}`).join('، أو '):''}.</li>
+    <ol class="steps"><li>حوّل ثمن النسخة إلى رقم البطاقة${o.length?': '+o.map(([l,p])=>`<b>${esc(p)}</b> ${l.includes('PDF')?'للنسخة الإلكترونية':'للنسخة الورقية'}`).join('، أو '):''}.</li>
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
-      <li>أرسل الإيصال مع اسمك عبر وسيلة التواصل، واذكر اسم الكتاب وإن كنت تريد النسخة الورقية.</li>
+      <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار، واذكر إن كنت تريد النسخة الورقية.</li>
       <li>يصلك ملف الكتاب PDF بعد التأكد من وصول المبلغ، أو يُتفق معك على تسليم النسخة الورقية.</li></ol>
     <div class="panel"><p style="margin:0">رقم البطاقة للتحويل (ماستر كارد)</p>
       <p class="num" dir="ltr">${esc(S.card)}</p><button class="btn alt" type="button" data-copy>نسخ الرقم</button>

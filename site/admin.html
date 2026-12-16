@@ -118,9 +118,7 @@ ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
     <h2>بيانات الشراء والتواصل</h2>
     <div class="row">
       <div><label for="s_card">رقم البطاقة للتحويل</label><input id="s_card" dir="ltr"></div>
-      <div><label for="s_wa">رقم الواتساب مع مفتاح الدولة</label><input id="s_wa" dir="ltr" placeholder="9647701234567"><p class="hint">إذا كُتب الرقم يظهر زر الواتساب أولاً.</p></div>
-      <div><label for="s_wan">اسم حساب الواتساب</label><input id="s_wan" dir="ltr"></div>
-      <div><label for="s_tg">معرّف التيليغرام (بدون @)</label><input id="s_tg" dir="ltr"></div>
+      <div><label for="s_ph">رقم الطلب والاستفسار</label><input id="s_ph" dir="ltr" placeholder="+964 7xx xxx xxxx"></div>
     </div>
   </div>
 <div class="card" id="credCard" hidden>
@@ -168,7 +166,7 @@ async function load(){
   if(!f)throw new Error('لم يُعثر على ملف الكتب');
   sha=f.sha;data=JSON.parse(unb64(f.content));pending={};
   const s=data.settings||(data.settings={});
-  $('#s_card').value=s.card||'';$('#s_wa').value=s.whatsappNumber||'';$('#s_wan').value=s.whatsappName||'';$('#s_tg').value=s.telegram||'';
+  $('#s_card').value=s.card||'';$('#s_ph').value=s.phone||'';
   closeEd();renderList();setDirty(false);
 }
 function renderList(){
@@ -218,7 +216,7 @@ $('#list').addEventListener('click',e=>{
     const [gone]=B.splice(i,1);delete pending[gone.id];if(editing===i)closeEd();}
   renderList();setDirty(true);
 });
-['s_card','s_wa','s_wan','s_tg'].forEach(id=>$('#'+id).addEventListener('input',()=>{const s=data.settings;s.card=$('#s_card').value.trim();s.whatsappNumber=$('#s_wa').value.replace(/\D/g,'');s.whatsappName=$('#s_wan').value.trim();s.telegram=$('#s_tg').value.trim().replace(/^@/,'');setDirty(true);}));
+['s_card','s_ph'].forEach(id=>$('#'+id).addEventListener('input',()=>{const s=data.settings;s.card=$('#s_card').value.trim();s.phone=$('#s_ph').value.trim();delete s.telegram;delete s.whatsappNumber;delete s.whatsappName;setDirty(true);}));
 $('#save').addEventListener('click',async()=>{
   const btn=$('#save');btn.disabled=true;$('#st').textContent='جارٍ النشر…';
   try{
