@@ -238,6 +238,7 @@ const col=c=>PAL[Math.max(0,cats.indexOf(c))%PAL.length];
 const priceLine=b=>b.p?`${fmt(b.p)} د.ع${b.pp?` · ورقي ${fmt(b.pp)}`:''}`:'السعر عند الطلب';
 const opts=b=>[['نسخة إلكترونية PDF',b.p],['نسخة ورقية مطبوعة',b.pp]].filter(o=>o[1]).map(([l,p])=>[l,fmt(p)+' دينار عراقي']);
 const cover=(b,i)=>b.img?`<button class="cover img" data-i="${i}" aria-label="${esc(b.t)}"><img src="${esc(b.img)}" alt="غلاف كتاب ${esc(b.t)}"></button>`:`<button class="cover" data-i="${i}" style="background:linear-gradient(160deg,${col(b.c)},color-mix(in srgb,${col(b.c)} 70%,#000))" aria-label="${esc(b.t)}"><span><small>${esc(b.c)}</small><b>${esc(b.t)}</b></span><i></i><small>${esc(b.a)}</small></button>`;
+const shop=()=>String(S.shop||'').trim()||'مكتبة المؤتمن';
 const wa=()=>String(S.whatsappNumber||'').replace(/\D/g,'');
 function contact(label,b){
   const ph=String(S.phone||'').trim();if(!ph)return '';
@@ -256,17 +257,18 @@ function bookPage(b){
     <h1>${esc(b.t)}</h1>${b.st?`<p class="lead" style="margin-top:10px">${esc(b.st)}</p>`:''}
     <p>${esc(b.by||'تأليف')} <b>${esc(b.a)}</b></p>
     <ul class="meta">${(b.meta||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
-    <div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b></div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
+    <div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b>${l.includes('ورقية')?`<small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small>`:''}</div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
     <button class="btn" type="button" data-go="buy">اطلب نسختك الآن</button>
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>
   </div></div>
   <div class="two" style="margin-top:44px"><div><h2>عن الكتاب</h2>${(b.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     ${(b.ch||[]).length?`<div class="panel"><h3 style="margin-bottom:10px">${esc(b.chT||'فصول الكتاب')}</h3><ol class="chap">${b.ch.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`).join('')}</ol></div>`:''}</div>
   <div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
-    <ol class="steps"><li>حوّل ثمن النسخة إلى رقم البطاقة${o.length?': '+o.map(([l,p])=>`<b>${esc(p)}</b> ${l.includes('PDF')?'للنسخة الإلكترونية':'للنسخة الورقية'}`).join('، أو '):''}.</li>
+    <div>${b.p?`<h3 style="margin:0 0 8px">النسخة الإلكترونية PDF</h3>`:''}<ol class="steps"><li>حوّل ثمن النسخة الإلكترونية إلى رقم البطاقة${b.p?`: <b>${esc(fmt(b.p))} دينار عراقي</b>`:''}.</li>
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
-      <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب، واذكر إن كنت تريد النسخة الورقية.</li>
-      <li>يصلك ملف الكتاب PDF بعد التأكد من وصول المبلغ، أو يُتفق معك على تسليم النسخة الورقية.</li></ol>
+      <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب.</li>
+      <li>يصلك ملف الكتاب PDF بعد التأكد من وصول المبلغ.</li></ol>
+    ${b.pp?`<div class="panel" style="margin-top:18px"><h3 style="margin:0 0 8px">النسخة الورقية المطبوعة</h3><p style="margin:0">تُطلب النسخة الورقية من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${S.shopInfo?`<p style="margin:8px 0 0;white-space:pre-line">${esc(S.shopInfo)}</p>`:''}</div>`:''}</div>
     <div class="panel"><p style="margin:0">رقم البطاقة للتحويل (ماستر كارد)</p>
       <p class="num" dir="ltr">${esc(S.card)}</p><button class="btn alt" type="button" data-copy>نسخ الرقم</button>
       <div style="margin-top:18px">${contact('أرسل الإيصال',b)}</div>
