@@ -170,9 +170,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h1>دار الأمين للنشر والإعلام</h1>
       <p class="lead">نصنع الكتاب العربي بعناية، من المخطوطة إلى الرف. تصفّح أحدث إصداراتنا.</p>
       <a class="btn" href="#books">تصفّح الكتب</a>
-      <button class="btn alt" type="button" data-share>مشاركة الموقع</button>
-      <button class="btn alt" id="installBtn" type="button" hidden>ثبّت التطبيق على هاتفك</button>
-      <p class="note" id="iosHint" hidden>لتثبيت التطبيق على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة <b>⎋</b> ثم «إضافة إلى الشاشة الرئيسية».</p>
     </div>
     <div class="stats"><div><b id="nBooks">0</b><span>عنواناً</span></div><div><b id="nCats">0</b><span>تصنيفات</span></div><div id="visitBox" hidden><b id="nVisits">0</b><span>زيارة للموقع</span></div></div>
   </div>
@@ -217,6 +214,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 </main>
 
+<div class="band" id="appBar" style="padding-block:22px;background:#f3eee3;border-top:1px solid #e3dccb"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center">
+  <button class="btn alt" type="button" data-share>مشاركة الموقع</button>
+  <button class="btn alt" id="installBtn" type="button" hidden>ثبّت التطبيق على هاتفك</button>
+  <p class="note" style="flex-basis:100%;margin:4px 0 0" id="iosHint" hidden>لتثبيت التطبيق على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة <b>⎋</b> ثم «إضافة إلى الشاشة الرئيسية».</p>
+</div></div>
 <footer class="band" style="padding-block:24px"><div class="wrap">
   <span>© 2026 دار الأمين للنشر والإعلام</span>
   <a href="admin.html" style="color:inherit;opacity:.7">الإدارة</a>
