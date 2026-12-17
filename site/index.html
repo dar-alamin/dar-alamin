@@ -240,10 +240,11 @@ const opts=b=>[['نسخة إلكترونية PDF',b.p],['نسخة ورقية م�
 const cover=(b,i)=>b.img?`<button class="cover img" data-i="${i}" aria-label="${esc(b.t)}"><img src="${esc(b.img)}" alt="غلاف كتاب ${esc(b.t)}"></button>`:`<button class="cover" data-i="${i}" style="background:linear-gradient(160deg,${col(b.c)},color-mix(in srgb,${col(b.c)} 70%,#000))" aria-label="${esc(b.t)}"><span><small>${esc(b.c)}</small><b>${esc(b.t)}</b></span><i></i><small>${esc(b.a)}</small></button>`;
 const shop=()=>String(S.shop||'').trim()||'مكتبة المؤتمن';
 const wa=()=>String(S.whatsappNumber||'').replace(/\D/g,'');
+function shopDetails(b){return `${S.shopInfo?`<p style="margin:10px 0 0;white-space:pre-line;line-height:1.9">${esc(S.shopInfo)}</p>`:''}${S.shopPhone?`<p class="num" dir="ltr" style="text-align:right;margin:10px 0 6px">${esc(S.shopPhone)}</p>`:''}<p style="margin:8px 0 0;display:flex;gap:10px;flex-wrap:wrap">${S.shopPhone?`<a class="btn" href="tel:${esc(String(S.shopPhone).replace(/[^\d+]/g,''))}">اتصل بالمكتبة</a><a class="btn" style="background:#25D366;border-color:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/${String(S.shopPhone).replace(/\D/g,'').replace(/^0/,'964')}?text=${encodeURIComponent(b?'السلام عليكم، أرغب في طلب النسخة الورقية من كتاب «'+b.t+'» – دار الأمين للنشر والإعلام.':'السلام عليكم، أرغب في طلب النسخة الورقية من أحد كتب دار الأمين للنشر والإعلام.')}">واتساب المكتبة</a>`:''}${/^https:\/\/t\.me\//.test(S.shopTg||'')?`<a class="btn alt" target="_blank" rel="noopener" href="${esc(S.shopTg)}">قناة المكتبة على التلكرام</a>`:''}</p>`;}
 function contact(label,b){
   const ph=String(S.phone||'').trim();if(!ph)return '';
   const tel=ph.replace(/[^\d+]/g,'');
-  return `<p style="margin:0 0 6px">${label==='راسلنا'?'للطلب والاستفسار — اتصال وواتساب':'رقم الطلب والاستفسار (اتصال وواتساب)'}</p><p class="num" dir="ltr" style="text-align:right">${esc(ph)}</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:${esc(tel)}">اتصل بنا</a><a class="btn" style="background:#25D366;border-color:#25D366;color:#fff" href="https://wa.me/${tel.replace(/\D/g,'')}?text=${encodeURIComponent(b?`السلام عليكم، أرغب في طلب كتاب «${b.t}» للمؤلف ${b.a}.\nالسعر: ${priceLine(b)}\nرابط الكتاب: ${location.origin+location.pathname}#${b.id}`:'السلام عليكم، أرغب بالاستفسار عن كتب دار الأمين للنشر والإعلام.')}" target="_blank" rel="noopener">واتساب</a></p>`;
+  return `<p style="margin:0 0 6px"><b>لطلب النسخة الإلكترونية PDF</b> — اتصال وواتساب</p><p class="num" dir="ltr" style="text-align:right">${esc(ph)}</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:${esc(tel)}">اتصل بنا</a><a class="btn" style="background:#25D366;border-color:#25D366;color:#fff" href="https://wa.me/${tel.replace(/\D/g,'')}?text=${encodeURIComponent(b?`السلام عليكم، أرغب في طلب النسخة الإلكترونية PDF من كتاب «${b.t}» للمؤلف ${b.a}.${b.p?`\nالسعر: ${fmt(b.p)} د.ع`:''}\nرابط الكتاب: ${location.origin+location.pathname}#${b.id}`:'السلام عليكم، أرغب بطلب النسخة الإلكترونية من أحد كتب دار الأمين للنشر والإعلام.')}" target="_blank" rel="noopener">واتساب</a></p>`;
 }
 function render(){
   const q=$('#q').value.trim();
@@ -268,7 +269,7 @@ function bookPage(b){
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
       <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب.</li>
       <li>يصلك ملف الكتاب PDF بعد التأكد من وصول المبلغ.</li></ol>
-    ${b.pp?`<div class="panel" style="margin-top:18px"><h3 style="margin:0 0 8px">النسخة الورقية المطبوعة</h3><p style="margin:0">تُطلب النسخة الورقية من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${S.shopInfo?`<p style="margin:10px 0 0;white-space:pre-line;line-height:1.9">${esc(S.shopInfo)}</p>`:''}${S.shopPhone?`<p class="num" dir="ltr" style="text-align:right;margin:10px 0 6px">${esc(S.shopPhone)}</p>`:''}<p style="margin:8px 0 0;display:flex;gap:10px;flex-wrap:wrap">${S.shopPhone?`<a class="btn" href="tel:${esc(String(S.shopPhone).replace(/[^\d+]/g,''))}">اتصل بالمكتبة</a><a class="btn" style="background:#25D366;border-color:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/${String(S.shopPhone).replace(/\D/g,'').replace(/^0/,'964')}?text=${encodeURIComponent('السلام عليكم، أرغب في طلب النسخة الورقية من كتاب «'+b.t+'» – دار الأمين للنشر والإعلام.')}">واتساب المكتبة</a>`:''}${/^https:\/\/t\.me\//.test(S.shopTg||'')?`<a class="btn alt" target="_blank" rel="noopener" href="${esc(S.shopTg)}">قناة المكتبة على التلكرام</a>`:''}</p></div>`:''}</div>
+    ${b.pp?`<div class="panel" style="margin-top:18px"><h3 style="margin:0 0 8px">النسخة الورقية المطبوعة</h3><p style="margin:0">تُطلب النسخة الورقية من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${shopDetails(b)}</div>`:''}</div>
     <div class="panel"><p style="margin:0">رقم البطاقة للتحويل (ماستر كارد)</p>
       <p class="num" dir="ltr">${esc(S.card)}</p><button class="btn alt" type="button" data-copy>نسخ الرقم</button>
       <div style="margin-top:18px">${contact('أرسل الإيصال',b)}</div>
@@ -297,7 +298,7 @@ fetch('books.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).th
   $('#nBooks').textContent=books.length;$('#nCats').textContent=cats.length;
   $('#shelf').innerHTML=books.map((b,i)=>`<div class="sitem">${cover(b,i)}<b>${esc(b.t)}</b><span>${priceLine(b)}</span></div>`).join('');
   $('#chips').innerHTML=['الكل',...cats].map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
-  $('#contactBox').innerHTML=contact('راسلنا');
+  $('#contactBox').innerHTML=contact('راسلنا')+`<hr style="border:0;border-top:1px solid #d9cfb8;margin:22px 0"><p style="margin:0"><b>لطلب النسخة الورقية</b> — ${esc(shop())}، اتصال وواتساب</p>${shopDetails(null)}`;
   render();route();
 }).catch(()=>{$('#grid').innerHTML=$('#shelf').innerHTML='<div class="empty">تعذّر تحميل الكتب، أعد تحميل الصفحة.</div>';route();});
 }
