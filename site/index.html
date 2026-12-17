@@ -232,7 +232,7 @@ const wa=()=>String(S.whatsappNumber||'').replace(/\D/g,'');
 function contact(label){
   const ph=String(S.phone||'').trim();if(!ph)return '';
   const tel=ph.replace(/[^\d+]/g,'');
-  return `<p style="margin:0 0 6px">${label==='راسلنا'?'للطلب والاستفسار':'رقم الطلب والاستفسار'}</p><p class="num" dir="ltr" style="text-align:right">${esc(ph)}</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:${esc(tel)}">اتصل بنا</a></p>`;
+  return `<p style="margin:0 0 6px">${label==='راسلنا'?'للطلب والاستفسار — اتصال وواتساب':'رقم الطلب والاستفسار (اتصال وواتساب)'}</p><p class="num" dir="ltr" style="text-align:right">${esc(ph)}</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="tel:${esc(tel)}">اتصل بنا</a><a class="btn" style="background:#25D366;border-color:#25D366;color:#fff" href="https://wa.me/${tel.replace(/\D/g,'')}" target="_blank" rel="noopener">واتساب</a></p>`;
 }
 function render(){
   const q=$('#q').value.trim();
@@ -254,7 +254,7 @@ function bookPage(b){
   <div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
     <ol class="steps"><li>حوّل ثمن النسخة إلى رقم البطاقة${o.length?': '+o.map(([l,p])=>`<b>${esc(p)}</b> ${l.includes('PDF')?'للنسخة الإلكترونية':'للنسخة الورقية'}`).join('، أو '):''}.</li>
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
-      <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار، واذكر إن كنت تريد النسخة الورقية.</li>
+      <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب، واذكر إن كنت تريد النسخة الورقية.</li>
       <li>يصلك ملف الكتاب PDF بعد التأكد من وصول المبلغ، أو يُتفق معك على تسليم النسخة الورقية.</li></ol>
     <div class="panel"><p style="margin:0">رقم البطاقة للتحويل (ماستر كارد)</p>
       <p class="num" dir="ltr">${esc(S.card)}</p><button class="btn alt" type="button" data-copy>نسخ الرقم</button>
