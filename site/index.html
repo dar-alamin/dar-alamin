@@ -135,6 +135,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.vals{grid-template-columns:1fr}.stats{gap:18px}}
 @media(prefers-reduced-motion:reduce){.cover{transition:none}}
 
+#shareSheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:99}
+#shareSheet[hidden]{display:none}
+#shareSheet .sh{background:#fff;color:#14241d;width:min(100%,460px);border-radius:18px 18px 0 0;padding:20px 18px 26px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+#shareSheet h3{margin:0 0 4px;font-size:1.1rem}#shareSheet p{margin:0 0 14px;color:#5a6b63;font-size:.9rem;word-break:break-all}
+#shareSheet .shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#shareSheet .shg a,#shareSheet .shg button{display:block;text-align:center;padding:12px;border-radius:12px;font:inherit;font-weight:700;text-decoration:none;color:#fff;border:0;cursor:pointer}
+@media(min-width:700px){#shareSheet{align-items:center}#shareSheet .sh{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -163,6 +170,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h1>دار الأمين للنشر والإعلام</h1>
       <p class="lead">نصنع الكتاب العربي بعناية، من المخطوطة إلى الرف. تصفّح أحدث إصداراتنا.</p>
       <a class="btn" href="#books">تصفّح الكتب</a>
+      <button class="btn alt" type="button" data-share>مشاركة الموقع</button>
       <button class="btn alt" id="installBtn" type="button" hidden>ثبّت التطبيق على هاتفك</button>
       <p class="note" id="iosHint" hidden>لتثبيت التطبيق على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة <b>⎋</b> ثم «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -248,6 +256,7 @@ function bookPage(b){
     <ul class="meta">${(b.meta||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
     <div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b></div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
     <button class="btn" type="button" data-go="buy">اطلب نسختك الآن</button>
+    <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>
   </div></div>
   <div class="two" style="margin-top:44px"><div><h2>عن الكتاب</h2>${(b.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     ${(b.ch||[]).length?`<div class="panel"><h3 style="margin-bottom:10px">${esc(b.chT||'فصول الكتاب')}</h3><ol class="chap">${b.ch.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`).join('')}</ol></div>`:''}</div>
@@ -280,7 +289,7 @@ $('#bookv').addEventListener('click',async e=>{
 });
 addEventListener('hashchange',route);
 fetch('books.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  books=d.books||[];S=d.settings||{};cats=[...new Set(books.map(b=>b.c).filter(Boolean))];
+  books=d.books||[];S=d.settings||{};window.DBOOKS=books;cats=[...new Set(books.map(b=>b.c).filter(Boolean))];
   $('#nBooks').textContent=books.length;$('#nCats').textContent=cats.length;
   $('#shelf').innerHTML=books.map((b,i)=>`<div class="sitem">${cover(b,i)}<b>${esc(b.t)}</b><span>${priceLine(b)}</span></div>`).join('');
   $('#chips').innerHTML=['الكل',...cats].map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
@@ -313,6 +322,48 @@ let seen=false;try{seen=sessionStorage.getItem('dar_v')==='1';sessionStorage.set
 const api='https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/dar-alamin-site/visits';
 fetch(api).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const n=Number(d.value);if(n>0){document.getElementById('nVisits').textContent=n.toLocaleString('en-US');document.getElementById('visitBox').hidden=false}}).catch(()=>{});
 }
+</script>
+<div id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh">
+  <h3 id="shT">مشاركة</h3><p id="shU" dir="ltr"></p>
+  <div class="shg">
+    <a id="shWa" style="background:#25D366" target="_blank" rel="noopener">واتساب</a>
+    <a id="shTg" style="background:#229ED9" target="_blank" rel="noopener">تلكرام</a>
+    <a id="shFb" style="background:#1877F2" target="_blank" rel="noopener">فيسبوك</a>
+    <a id="shX" style="background:#111" target="_blank" rel="noopener">إكس</a>
+    <button type="button" id="shCopy" style="background:#0b3d2e">نسخ الرابط</button>
+    <button type="button" id="shClose" style="background:#e6e1d6;color:#14241d">إغلاق</button>
+  </div></div></div>
+<script>
+(function(){
+const base=location.origin+location.pathname;
+const sheet=document.getElementById('shareSheet');
+function data(id){
+  const bk=id&&window.DBOOKS?window.DBOOKS.find(x=>x.id===id):null;
+  return bk?{url:base+'#'+bk.id,title:'كتاب «'+bk.t+'» — '+bk.a,text:'كتاب «'+bk.t+'» للمؤلف '+bk.a+' من دار الأمين للنشر والإعلام'}
+           :{url:base,title:'دار الأمين للنشر والإعلام',text:'تصفّح إصدارات دار الأمين للنشر والإعلام'};
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-share]');if(!t)return;
+  const d=data(t.dataset.share);
+  if(navigator.share){try{await navigator.share(d);return;}catch(err){if(err&&err.name==='AbortError')return;}}
+  const u=encodeURIComponent(d.url),m=encodeURIComponent(d.text+'\n'+d.url);
+  document.getElementById('shT').textContent=t.dataset.share?'مشاركة الكتاب':'مشاركة الموقع';
+  document.getElementById('shU').textContent=d.url;
+  document.getElementById('shWa').href='https://wa.me/?text='+m;
+  document.getElementById('shTg').href='https://t.me/share/url?url='+u+'&text='+encodeURIComponent(d.text);
+  document.getElementById('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+u;
+  document.getElementById('shX').href='https://twitter.com/intent/tweet?url='+u+'&text='+encodeURIComponent(d.text);
+  sheet.dataset.url=d.url;document.getElementById('shCopy').textContent='نسخ الرابط';
+  sheet.hidden=false;
+});
+document.getElementById('shCopy').addEventListener('click',async e=>{
+  try{await navigator.clipboard.writeText(sheet.dataset.url);e.target.textContent='تم النسخ ✓';}
+  catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById('shU'));const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='الرابط محدد، انسخه';}
+});
+document.getElementById('shClose').addEventListener('click',()=>sheet.hidden=true);
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true;});
+})();
 </script>
 </body>
 </html>
