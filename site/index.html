@@ -61,7 +61,7 @@ p{margin:0 0 12px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
 .stats{display:flex;gap:28px}
 .stats div{text-align:center}.stats b{display:block;font:700 34px/1 "Reem Kufi";color:var(--green)}.stats span{font-size:14px;color:var(--mute)}
-.shelf{margin-top:28px;position:relative;display:flex;align-items:flex-end;gap:clamp(6px,1vw,14px);padding:0 12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.shelf{margin-top:10px;scroll-behavior:smooth;position:relative;display:flex;align-items:flex-end;gap:clamp(6px,1vw,14px);padding:0 12px;overflow-x:auto;scroll-snap-type:x mandatory}
 .shelfwrap{position:relative}
 .shelfwrap::after{content:"";display:block;height:18px;background:linear-gradient(#a8743f,#7a4f26);border-radius:2px;box-shadow:0 8px 0 rgba(0,0,0,.08)}
 .cover{flex:none;scroll-snap-align:start;border-radius:3px 8px 8px 3px;color:#fff;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;border:0;text-align:right;font-family:inherit;box-shadow:inset -8px 0 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.15);transition:transform .25s}
@@ -71,16 +71,27 @@ p{margin:0 0 12px}
 .cover.img{padding:0;overflow:hidden;background:#1d3354}
 .cover.img img{width:100%;height:100%;object-fit:cover;display:block}
 .cover i{position:absolute;inset:auto 12px 46px 12px;height:2px;background:rgba(255,255,255,.5)}
-.shelf .cover{width:clamp(110px,13vw,150px);height:clamp(165px,19vw,220px)}
+.shelf .cover{width:100%;aspect-ratio:2/3;height:auto}
+.sitem{flex:none;width:clamp(150px,19vw,210px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+.sitem b{font:600 15px/1.35 "IBM Plex Sans Arabic";color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.sitem span{font-size:13px;color:var(--green);font-weight:700}
+.shelfnav{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+.shelfnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.shelfnav button:hover{border-color:var(--green);color:var(--green)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block:18px 24px}
 input,select,textarea{font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
 #q{flex:1 1 260px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 16px;min-height:40px;font:600 15px "IBM Plex Sans Arabic";cursor:pointer}
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:28px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:26px 22px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s}
+.book:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.book .more{margin-top:auto;padding-top:12px}
+.book .more a{display:flex;justify-content:center;align-items:center;min-height:42px;border-radius:8px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.book .cover:hover{transform:none}
 .book .cover{width:100%;aspect-ratio:2/3;height:auto}
-.book h3{font:600 16px/1.4 "IBM Plex Sans Arabic";margin-top:10px}
+.book h3{font:700 17px/1.4 "IBM Plex Sans Arabic";margin-top:12px}
 .book p{font-size:14px;color:var(--mute);margin:0}
 .book .price{color:var(--green);font-weight:700;white-space:nowrap}
 .empty{padding:40px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:12px}
@@ -155,8 +166,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <button class="btn alt" id="installBtn" type="button" hidden>ثبّت التطبيق على هاتفك</button>
       <p class="note" id="iosHint" hidden>لتثبيت التطبيق على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة <b>⎋</b> ثم «إضافة إلى الشاشة الرئيسية».</p>
     </div>
-    <div class="stats"><div><b id="nBooks">0</b><span>عنواناً</span></div><div><b id="nCats">0</b><span>تصنيفات</span></div></div>
+    <div class="stats"><div><b id="nBooks">0</b><span>عنواناً</span></div><div><b id="nCats">0</b><span>تصنيفات</span></div><div id="visitBox" hidden><b id="nVisits">0</b><span>زيارة للموقع</span></div></div>
   </div>
+  <div class="shelfnav"><button type="button" id="shPrev" aria-label="السابق">→</button><button type="button" id="shNext" aria-label="التالي">←</button></div>
   <div class="shelfwrap"><div class="shelf" id="shelf"></div></div>
 </div></section>
 
@@ -225,7 +237,7 @@ function contact(label){
 function render(){
   const q=$('#q').value.trim();
   const list=books.map((b,i)=>[b,i]).filter(([b])=>(cat==='الكل'||b.c===cat)&&(!q||b.t.includes(q)||b.a.includes(q)));
-  $('#grid').innerHTML=list.length?list.map(([b,i])=>`<div class="book">${cover(b,i)}<h3>${esc(b.t)}</h3><p>${esc(b.a)}</p><p class="price">${priceLine(b)}</p></div>`).join(''):'<div class="empty">لا توجد كتب مطابقة للبحث.</div>';
+  $('#grid').innerHTML=list.length?list.map(([b,i])=>`<div class="book">${cover(b,i)}<h3>${esc(b.t)}</h3><p>${esc(b.a)}</p><p class="price">${priceLine(b)}</p><p class="more"><a href="#${esc(b.id)}">عرض الكتاب</a></p></div>`).join(''):'<div class="empty">لا توجد كتب مطابقة للبحث.</div>';
 }
 function bookPage(b){
   const o=opts(b);
@@ -270,7 +282,7 @@ addEventListener('hashchange',route);
 fetch('books.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   books=d.books||[];S=d.settings||{};cats=[...new Set(books.map(b=>b.c).filter(Boolean))];
   $('#nBooks').textContent=books.length;$('#nCats').textContent=cats.length;
-  $('#shelf').innerHTML=books.map(cover).join('');
+  $('#shelf').innerHTML=books.map((b,i)=>`<div class="sitem">${cover(b,i)}<b>${esc(b.t)}</b><span>${priceLine(b)}</span></div>`).join('');
   $('#chips').innerHTML=['الكل',...cats].map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
   $('#contactBox').innerHTML=contact('راسلنا');
   render();route();
@@ -289,6 +301,17 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalon
 b.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;b.hidden=true;});
 addEventListener('appinstalled',()=>{b.hidden=true;});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)h.hidden=false;
+}
+</script>
+<script>
+{
+const sh=document.getElementById('shelf');
+const step=()=>Math.max(200,sh.clientWidth*0.8);
+document.getElementById('shNext').onclick=()=>sh.scrollBy({left:-step(),behavior:'smooth'});
+document.getElementById('shPrev').onclick=()=>sh.scrollBy({left:step(),behavior:'smooth'});
+let seen=false;try{seen=sessionStorage.getItem('dar_v')==='1';sessionStorage.setItem('dar_v','1')}catch(_){}
+const api='https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/dar-alamin-site/visits';
+fetch(api).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const n=Number(d.value);if(n>0){document.getElementById('nVisits').textContent=n.toLocaleString('en-US');document.getElementById('visitBox').hidden=false}}).catch(()=>{});
 }
 </script>
 </body>
