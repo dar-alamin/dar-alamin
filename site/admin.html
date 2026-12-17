@@ -120,6 +120,8 @@ ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
       <div><label for="s_card">رقم البطاقة للتحويل</label><input id="s_card" dir="ltr"></div>
       <div><label for="s_shop">مكان طلب النسخة الورقية</label><input id="s_shop" placeholder="مكتبة المؤتمن"></div>
       <div><label for="s_shopi">عنوان المكتبة أو رقمها (اختياري)</label><textarea id="s_shopi" rows="2"></textarea></div>
+      <div><label for="s_shopp">هاتف المكتبة (اتصال وواتساب)</label><input id="s_shopp" dir="ltr"></div>
+      <div><label for="s_shopt">رابط قناة المكتبة على التلكرام</label><input id="s_shopt" dir="ltr" placeholder="https://t.me/..."></div>
       <div><label for="s_ph">رقم الطلب والاستفسار (اتصال وواتساب)</label><input id="s_ph" dir="ltr" placeholder="+964 7xx xxx xxxx"></div>
     </div>
   </div>
@@ -168,7 +170,7 @@ async function load(){
   if(!f)throw new Error('لم يُعثر على ملف الكتب');
   sha=f.sha;data=JSON.parse(unb64(f.content));pending={};
   const s=data.settings||(data.settings={});
-  $('#s_card').value=s.card||'';$('#s_shop').value=s.shop||'مكتبة المؤتمن';$('#s_shopi').value=s.shopInfo||'';$('#s_ph').value=s.phone||'';
+  $('#s_card').value=s.card||'';$('#s_shop').value=s.shop||'مكتبة المؤتمن';$('#s_shopi').value=s.shopInfo||'';$('#s_shopp').value=s.shopPhone||'';$('#s_shopt').value=s.shopTg||'';$('#s_ph').value=s.phone||'';
   closeEd();renderList();setDirty(false);
 }
 function renderList(){
@@ -218,7 +220,7 @@ $('#list').addEventListener('click',e=>{
     const [gone]=B.splice(i,1);delete pending[gone.id];if(editing===i)closeEd();}
   renderList();setDirty(true);
 });
-['s_card','s_ph','s_shop','s_shopi'].forEach(id=>$('#'+id).addEventListener('input',()=>{const s=data.settings;s.card=$('#s_card').value.trim();s.shop=$('#s_shop').value.trim();s.shopInfo=$('#s_shopi').value.trim();s.phone=$('#s_ph').value.trim();delete s.telegram;delete s.whatsappNumber;delete s.whatsappName;setDirty(true);}));
+['s_card','s_ph','s_shop','s_shopi','s_shopp','s_shopt'].forEach(id=>$('#'+id).addEventListener('input',()=>{const s=data.settings;s.shopPhone=$('#s_shopp').value.trim();s.shopTg=$('#s_shopt').value.trim();s.card=$('#s_card').value.trim();s.shop=$('#s_shop').value.trim();s.shopInfo=$('#s_shopi').value.trim();s.phone=$('#s_ph').value.trim();delete s.telegram;delete s.whatsappNumber;delete s.whatsappName;setDirty(true);}));
 $('#save').addEventListener('click',async()=>{
   const btn=$('#save');btn.disabled=true;$('#st').textContent='جارٍ النشر…';
   try{
