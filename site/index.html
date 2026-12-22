@@ -145,6 +145,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .cover{position:relative}.newtag{position:absolute;top:8px;right:8px;background:#c0392b;color:#fff;font:700 12px "IBM Plex Sans Arabic";padding:3px 9px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2;pointer-events:none}
 #newToast{position:fixed;left:12px;right:12px;top:12px;z-index:95;max-width:560px;margin-inline:auto;background:#fff;border:2px solid #0b3d2e;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #newToast img{width:46px;height:66px;object-fit:cover;border-radius:5px}
+.qrbox{margin-top:40px;display:flex;gap:24px;align-items:center;background:#fff;border:1px solid #e3dccb;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.qrbox canvas{width:170px;height:auto;flex:none;border-radius:8px}
+@media(max-width:560px){.qrbox{flex-direction:column;text-align:center}.qrbox canvas{width:220px}}
 </style>
 </head>
 <body>
@@ -231,6 +234,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <dialog id="dlg"></dialog>
 </div>
 
+<script src="vendor/qrcode.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -263,14 +267,15 @@ function bookPage(b){
     <p>${esc(b.by||'تأليف')} <b>${esc(b.a)}</b></p>
     <ul class="meta">${(b.meta||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
     ${b.free?`<div class="opts"><div><span>النسخة الإلكترونية للمطالعة</span><b>مجاني</b></div>${b.pp?`<div><span>نسخة ورقية مطبوعة</span><b>${esc(fmt(b.pp))} دينار عراقي</b><small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small></div>`:''}</div>
-    ${b.pdf?`<a class="btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">اقرأ الكتاب</a> <a class="btn alt" href="${esc(b.pdf)}" download>تحميل PDF</a>`:'<p class="note">ملف الكتاب يُضاف قريباً.</p>'}${b.pp?` <button class="btn alt" type="button" data-go="buy">اطلب النسخة الورقية</button>`:''}
+    ${b.read?`<a class="btn" href="reader.html?b=${encodeURIComponent(b.id)}">اقرأ الكتاب</a>`:'<p class="note">ملف الكتاب يُضاف قريباً.</p>'}${b.pp?` <button class="btn alt" type="button" data-go="buy">اطلب النسخة الورقية</button>`:''}
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>`:`<div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b>${l.includes('ورقية')?`<small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small>`:''}</div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
     <button class="btn" type="button" data-go="buy">اطلب نسختك الآن</button>
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>`}
   </div></div>
   <div class="two" style="margin-top:44px"><div><h2>عن الكتاب</h2>${(b.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     ${(b.ch||[]).length?`<div class="panel"><h3 style="margin-bottom:10px">${esc(b.chT||'فصول الكتاب')}</h3><ol class="chap">${b.ch.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`).join('')}</ol></div>`:''}</div>
-  ${b.free?(b.pdf?`<div class="buy" style="text-align:center"><h2>اقرأ الكتاب مجاناً</h2><p>هذا الكتاب متاح مجاناً للمطالعة والتحميل، هديةً من دار الأمين للنشر والإعلام.</p><p><a class="btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">اقرأ الكتاب</a> <a class="btn alt" href="${esc(b.pdf)}" download>تحميل PDF</a></p></div>`:'')+(b.pp?`<div id="buy" class="buy"><h2>طلب النسخة الورقية</h2><div class="panel"><p style="margin:0">تُطلب النسخة الورقية المطبوعة من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${shopDetails(b)}</div></div>`:''):`<div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
+  ${qrPanel(b)}
+  ${b.free?(b.read?`<div class="buy" style="text-align:center"><h2>اقرأ الكتاب مجاناً</h2><p>هذا الكتاب متاح مجاناً للمطالعة على الموقع، هديةً من دار الأمين للنشر والإعلام.</p><p><a class="btn" href="reader.html?b=${encodeURIComponent(b.id)}">اقرأ الكتاب</a></p></div>`:'')+(b.pp?`<div id="buy" class="buy"><h2>طلب النسخة الورقية</h2><div class="panel"><p style="margin:0">تُطلب النسخة الورقية المطبوعة من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${shopDetails(b)}</div></div>`:''):`<div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
     <div>${b.p?`<h3 style="margin:0 0 8px">النسخة الإلكترونية PDF</h3>`:''}<ol class="steps"><li>حوّل ثمن النسخة الإلكترونية إلى رقم البطاقة${b.p?`: <b>${esc(fmt(b.p))} دينار عراقي</b>`:''}.</li>
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
       <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب.</li>
@@ -295,11 +300,25 @@ function markNew(){
   t.querySelector('a').addEventListener('click',done);t.querySelector('button').addEventListener('click',done);
   document.body.append(t);
 }
+function qrPanel(b){return `<div class="qrbox"><canvas id="qrc" width="640" height="760" aria-label="باركود كتاب ${esc(b.t)}"></canvas><div><h3 style="margin:0 0 6px">باركود الكتاب</h3><p style="margin:0 0 14px;color:var(--muted,#5a6b63)">امسح الرمز بكاميرا الهاتف لفتح صفحة هذا الكتاب، أو احفظ الصورة لتنشرها أو تطبعها.</p><button class="btn alt" type="button" id="qrSave">حفظ صورة الباركود</button></div></div>`;}
+function drawQR(b){
+  const c=document.getElementById('qrc');if(!c||typeof qrcode!=='function')return;
+  const url=location.origin+location.pathname+'#'+b.id;
+  const q=qrcode(0,'H');q.addData(url);q.make();
+  const n=q.getModuleCount(),x=c.getContext('2d'),S=600,cell=Math.floor((S-40)/n),m=(S-cell*n)/2;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#1f3a3a';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(20+m+k*cell,20+m+r*cell,cell,cell);
+  x.fillStyle='#0b3d2e';x.font='700 34px "IBM Plex Sans Arabic",Tahoma,sans-serif';x.textAlign='center';x.direction='rtl';
+  let t=b.t;while(x.measureText(t).width>580&&t.length>4)t=t.slice(0,-2);if(t!==b.t)t+='…';
+  x.fillText(t,320,680);x.font='24px "IBM Plex Sans Arabic",Tahoma,sans-serif';x.fillStyle='#3f6b5c';x.fillText('دار الأمين للنشر والإعلام',320,725);
+  const lg=new Image();lg.onload=()=>{const L=S*.24,p=10,w=L,h=L*lg.height/lg.width,cx=320,cy=320;x.fillStyle='#fff';x.fillRect(cx-w/2-p,cy-h/2-p,w+2*p,h+2*p);x.drawImage(lg,cx-w/2,cy-h/2,w,h);};lg.src='logo.png';
+  document.getElementById('qrSave').onclick=()=>c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='باركود '+b.t.replace(/[\\/:*?"<>|«»]/g,'')+'.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);});
+}
 const views=['home','books','about','contact'];
 function route(){
   const h=location.hash.slice(1);const bk=books.find(b=>b.id===h);const v=bk?'book':views.includes(h)?h:'home';
   [...views,'book'].forEach(x=>$('#v-'+x).hidden=x!==v);
-  if(bk)$('#bookv').innerHTML=bookPage(bk);
+  if(bk){$('#bookv').innerHTML=bookPage(bk);drawQR(bk);}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   window.scrollTo(0,0);
 }

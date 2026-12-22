@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b3d2e">
+<title>قراءة كتاب — دار الأمين للنشر والإعلام</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e4d8;font-family:"IBM Plex Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;color:#14241d}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header{position:sticky;top:0;z-index:5;background:#0b3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+header a{color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;padding:6px 8px;border-radius:8px}
+header a:hover{background:rgba(255,255,255,.12)}
+#title{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;align-items:center;gap:6px}
+.tools button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+#pg{font-size:13px;white-space:nowrap;opacity:.9;min-width:74px;text-align:center}
+#pages{padding:14px 8px 60px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pg{background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.18);position:relative;max-width:100%}
+.pg canvas{display:block;width:100%;height:100%}
+.pg .n{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,100%);font-size:11px;color:#6b776f;padding-top:2px}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#e9e4d8;z-index:4}
+#bar{width:min(80vw,320px);height:8px;background:#d5cdb9;border-radius:8px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#0b3d2e;transition:width .2s}
+#msg{font-weight:700}
+@media print{body{display:none!important}}
+</style>
+</head>
+<body oncontextmenu="return false">
+<header>
+  <a id="back" href="./#books">→ رجوع</a>
+  <div id="title">دار الأمين</div>
+  <div class="tools">
+    <button type="button" id="zo" aria-label="تصغير">−</button>
+    <button type="button" id="zi" aria-label="تكبير">+</button>
+    <span id="pg"></span>
+  </div>
+</header>
+<div id="load"><div id="msg">جارٍ فتح الكتاب…</div><div id="bar"><i></i></div><div id="pct" style="font-size:13px;color:#5a6b63"></div></div>
+<main id="pages"></main>
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s);
+const id=new URLSearchParams(location.search).get('b')||'';
+$('#back').href='./#'+encodeURIComponent(id);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[sp]$/i.test(e.key)){e.preventDefault();}});
+function fail(t){$('#msg').textContent=t;$('#bar').hidden=true;$('#pct').textContent='';}
+let book;
+try{const d=await (await fetch('books.json',{cache:'no-cache'})).json();book=(d.books||[]).find(b=>b.id===id&&b.free&&b.read);}catch(_){}
+if(!book)return fail('هذا الكتاب غير متاح للقراءة.');
+document.title='قراءة: '+book.t+' — دار الأمين';$('#title').textContent=book.t;
+
+// download the book with a progress bar
+let buf;
+try{
+  const res=await fetch(book.read);if(!res.ok)throw 0;
+  const total=+res.headers.get('content-length')||0;const rd=res.body&&res.body.getReader&&res.body.getReader();
+  if(rd&&total){const out=new Uint8Array(total);let got=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;const p=Math.round(got/total*100);$('#bar i').style.width=p+'%';$('#pct').textContent=p+'%';}buf=out.subarray(0,got);}
+  else buf=new Uint8Array(await res.arrayBuffer());
+}catch(_){return fail('تعذّر تحميل الكتاب. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');}
+const K=new TextEncoder().encode('dar-alamin-read-2026');
+for(let i=0;i<buf.length;i++)buf[i]^=K[i%K.length];
+
+pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';
+let pdf;
+try{pdf=await pdfjsLib.getDocument({data:buf,cMapUrl:'vendor/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'vendor/pdfjs/standard_fonts/'}).promise;}
+catch(_){return fail('تعذّر فتح الكتاب.');}
+$('#load').remove();
+
+const N=pdf.numPages,first=await pdf.getPage(1),vp1=first.getViewport({scale:1});
+const ratio=vp1.height/vp1.width;
+let zoom=1;try{zoom=+localStorage.getItem('rd_zoom')||1}catch(_){}
+const box=$('#pages'),slots=[];
+function baseW(){return Math.min(innerWidth-16,860)*zoom;}
+for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.innerHTML='<span class="n">'+i+'</span>';box.append(d);slots.push(d);}
+function size(){const w=baseW();slots.forEach(d=>{d.style.width=w+'px';d.style.height=(w*(+d.dataset.r||ratio))+'px';});}
+size();
+
+const rendered=new Map();let busy=Promise.resolve();
+function render(i){
+  if(rendered.has(i))return;rendered.set(i,null);
+  busy=busy.then(async()=>{
+    if(!rendered.has(i))return;
+    const page=i===1?first:await pdf.getPage(i);const d=slots[i-1];
+    const v=page.getViewport({scale:1});d.dataset.r=v.height/v.width;
+    const w=baseW();d.style.height=(w*v.height/v.width)+'px';
+    const sc=w*Math.min(devicePixelRatio||1,2)/v.width,vv=page.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=Math.floor(vv.width);c.height=Math.floor(vv.height);
+    await page.render({canvasContext:c.getContext('2d'),viewport:vv}).promise;
+    if(!rendered.has(i))return;
+    const old=d.querySelector('canvas');old&&old.remove();d.prepend(c);rendered.set(i,c);
+  }).catch(()=>{});
+}
+function drop(i){const c=rendered.get(i);rendered.delete(i);if(c){c.width=c.height=0;c.remove();}}
+
+let cur=1;
+function update(){
+  const mid=innerHeight/2;let best=1,bd=1e9;
+  for(const d of slots){const r=d.getBoundingClientRect();if(r.bottom<-innerHeight*2||r.top>innerHeight*3)continue;const dd=Math.abs((r.top+r.bottom)/2-mid);if(dd<bd){bd=dd;best=+d.dataset.p;}}
+  cur=best;$('#pg').textContent=cur+' / '+N;
+  for(let i=Math.max(1,cur-2);i<=Math.min(N,cur+3);i++)render(i);
+  for(const i of [...rendered.keys()])if(i<cur-4||i>cur+5)drop(i);
+  try{localStorage.setItem('rd_pos_'+id,cur)}catch(_){}
+}
+let t=0;addEventListener('scroll',()=>{cancelAnimationFrame(t);t=requestAnimationFrame(update)},{passive:true});
+function rezoom(z){
+  const keep=cur;zoom=Math.max(.6,Math.min(2.5,z));try{localStorage.setItem('rd_zoom',zoom)}catch(_){}
+  [...rendered.keys()].forEach(drop);size();slots[keep-1].scrollIntoView({block:'start'});update();
+}
+$('#zi').onclick=()=>rezoom(zoom+.25);$('#zo').onclick=()=>rezoom(zoom-.25);
+let rw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;rezoom(zoom);}});
+let start=1;try{start=+localStorage.getItem('rd_pos_'+id)||1}catch(_){}
+if(start>1&&start<=N)slots[start-1].scrollIntoView({block:'start'});
+update();
+})();
+</script>
+</body>
+</html>

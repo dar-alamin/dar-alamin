@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{
   if(r.mode==='navigate'||u.pathname.endsWith('books.json')||u.pathname.endsWith('.html')){
     e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));return;
   }
-  if(u.pathname.endsWith('.pdf'))return; // books to read: straight from network
+  if(u.pathname.endsWith('.pdf')||u.pathname.endsWith('.bin'))return; // books to read: straight from network
   // covers, icons: cache first
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));
 });
