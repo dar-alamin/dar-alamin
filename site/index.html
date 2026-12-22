@@ -315,6 +315,15 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalon
 b.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;b.hidden=true;});
 addEventListener('appinstalled',()=>{b.hidden=true;});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)h.hidden=false;
+if(/[?&]app\b/.test(location.search)&&!standalone){
+  const bar=document.getElementById('appBar'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const g=document.createElement('div');g.style.cssText='flex-basis:100%;background:#fff;border:2px solid #0b3d2e;border-radius:14px;padding:16px;line-height:1.9;text-align:right;max-width:560px';
+  g.innerHTML='<b style="font-size:1.15rem">ثبّت تطبيق دار الأمين على هاتفك</b><br>'+(ios
+    ?'على الآيفون: افتح هذه الصفحة في <b>Safari</b>، اضغط زر المشاركة ⎋ في الأسفل، ثم اختر «<b>إضافة إلى الشاشة الرئيسية</b>» ثم «إضافة».'
+    :'على الأندرويد: اضغط زر «<b>ثبّت التطبيق على هاتفك</b>»، وإذا لم يظهر فافتح قائمة Chrome ⋮ واختر «<b>تثبيت التطبيق</b>» أو «<b>إضافة إلى الشاشة الرئيسية</b>».');
+  bar.firstElementChild.prepend(g);h.hidden=true;
+  addEventListener('load',()=>setTimeout(()=>bar.scrollIntoView({behavior:'smooth',block:'center'}),400));
+}
 }
 </script>
 <script>
