@@ -148,6 +148,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .qrbox{margin-top:40px;display:flex;gap:24px;align-items:center;background:#fff;border:1px solid #e3dccb;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 .qrbox canvas{width:170px;height:auto;flex:none;border-radius:8px}
 @media(max-width:560px){.qrbox{flex-direction:column;text-align:center}.qrbox canvas{width:220px}}
+.readcard{display:block;text-decoration:none;background:var(--green,#0b3d2e);color:#fff!important;border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(11,61,46,.25);transition:transform .15s}
+.readcard span{color:rgba(255,255,255,.85)!important}.readcard b{color:#fff!important;display:block;font-size:1.25rem;margin-top:4px}
+.readcard:hover{transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -243,7 +246,7 @@ const fmt=n=>Number(n).toLocaleString('en-US');
 const PAL=['#6e1f2a','#2f7d73','#6b4a1f','#7a1446','#23395b','#0d5a3c','#8a3b1e'];
 let books=[],S={},cats=[],cat='الكل';
 const col=c=>PAL[Math.max(0,cats.indexOf(c))%PAL.length];
-const priceLine=b=>b.free?`مجاني للمطالعة${b.pp?` · ورقي ${fmt(b.pp)}`:''}`:b.p?`${fmt(b.p)} د.ع${b.pp?` · ورقي ${fmt(b.pp)}`:''}`:'السعر عند الطلب';
+const priceLine=b=>b.free?`متاح للقراءة${b.pp?` · ورقي ${fmt(b.pp)}`:''}`:b.p?`${fmt(b.p)} د.ع${b.pp?` · ورقي ${fmt(b.pp)}`:''}`:'السعر عند الطلب';
 const opts=b=>[['نسخة إلكترونية PDF',b.p],['نسخة ورقية مطبوعة',b.pp]].filter(o=>o[1]).map(([l,p])=>[l,fmt(p)+' دينار عراقي']);
 const cover=(b,i)=>b.img?`<button class="cover img" data-i="${i}" aria-label="${esc(b.t)}">${NEW.has(b.id)?'<span class="newtag">جديد</span>':''}<img src="${esc(b.img)}" alt="غلاف كتاب ${esc(b.t)}"></button>`:`<button class="cover" data-i="${i}" style="background:linear-gradient(160deg,${col(b.c)},color-mix(in srgb,${col(b.c)} 70%,#000))" aria-label="${esc(b.t)}"><span><small>${esc(b.c)}</small><b>${esc(b.t)}</b></span><i></i><small>${esc(b.a)}</small></button>`;
 const shop=()=>String(S.shop||'').trim()||'مكتبة المؤتمن';
@@ -266,8 +269,8 @@ function bookPage(b){
     <h1>${esc(b.t)}</h1>${b.st?`<p class="lead" style="margin-top:10px">${esc(b.st)}</p>`:''}
     <p>${esc(b.by||'تأليف')} <b>${esc(b.a)}</b></p>
     <ul class="meta">${(b.meta||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
-    ${b.free?`<div class="opts"><div><span>النسخة الإلكترونية للمطالعة</span><b>مجاني</b></div>${b.pp?`<div><span>نسخة ورقية مطبوعة</span><b>${esc(fmt(b.pp))} دينار عراقي</b><small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small></div>`:''}</div>
-    ${b.read?`<a class="btn" href="reader.html?b=${encodeURIComponent(b.id)}">اقرأ الكتاب</a>`:'<p class="note">ملف الكتاب يُضاف قريباً.</p>'}${b.pp?` <button class="btn alt" type="button" data-go="buy">اطلب النسخة الورقية</button>`:''}
+    ${b.free?`<div class="opts">${b.read?`<a class="readcard" href="reader.html?b=${encodeURIComponent(b.id)}"><span>النسخة الإلكترونية</span><b>📖 اقرأ الكتاب</b></a>`:'<div><span>النسخة الإلكترونية</span><b>تُضاف قريباً</b></div>'}${b.pp?`<div><span>نسخة ورقية مطبوعة</span><b>${esc(fmt(b.pp))} دينار عراقي</b><small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small></div>`:''}</div>
+    ${b.pp?`<button class="btn alt" type="button" data-go="buy">اطلب النسخة الورقية</button>`:''}
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>`:`<div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b>${l.includes('ورقية')?`<small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small>`:''}</div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
     <button class="btn" type="button" data-go="buy">اطلب نسختك الآن</button>
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>`}
@@ -275,7 +278,7 @@ function bookPage(b){
   <div class="two" style="margin-top:44px"><div><h2>عن الكتاب</h2>${(b.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     ${(b.ch||[]).length?`<div class="panel"><h3 style="margin-bottom:10px">${esc(b.chT||'فصول الكتاب')}</h3><ol class="chap">${b.ch.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`).join('')}</ol></div>`:''}</div>
   ${qrPanel(b)}
-  ${b.free?(b.read?`<div class="buy" style="text-align:center"><h2>اقرأ الكتاب مجاناً</h2><p>هذا الكتاب متاح مجاناً للمطالعة على الموقع، هديةً من دار الأمين للنشر والإعلام.</p><p><a class="btn" href="reader.html?b=${encodeURIComponent(b.id)}">اقرأ الكتاب</a></p></div>`:'')+(b.pp?`<div id="buy" class="buy"><h2>طلب النسخة الورقية</h2><div class="panel"><p style="margin:0">تُطلب النسخة الورقية المطبوعة من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${shopDetails(b)}</div></div>`:''):`<div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
+  ${b.free?(b.read?`<div class="buy" style="text-align:center"><h2>اقرأ الكتاب</h2><p>هذا الكتاب متاح للمطالعة على الموقع، هديةً من دار الأمين للنشر والإعلام.</p><p><a class="btn" href="reader.html?b=${encodeURIComponent(b.id)}">اقرأ الكتاب</a></p></div>`:'')+(b.pp?`<div id="buy" class="buy"><h2>طلب النسخة الورقية</h2><div class="panel"><p style="margin:0">تُطلب النسخة الورقية المطبوعة من <b>${esc(shop())}</b> بسعر <b>${esc(fmt(b.pp))} دينار عراقي</b>.</p>${shopDetails(b)}</div></div>`:''):`<div id="buy" class="buy"><h2>كيف تحصل على نسختك</h2><div class="two">
     <div>${b.p?`<h3 style="margin:0 0 8px">النسخة الإلكترونية PDF</h3>`:''}<ol class="steps"><li>حوّل ثمن النسخة الإلكترونية إلى رقم البطاقة${b.p?`: <b>${esc(fmt(b.p))} دينار عراقي</b>`:''}.</li>
       <li>صوّر إيصال التحويل أو احفظ لقطة شاشة له.</li>
       <li>أرسل صورة الإيصال مع اسمك واسم الكتاب إلى رقم الطلب والاستفسار على الواتساب.</li>
