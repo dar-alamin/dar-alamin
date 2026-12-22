@@ -55,7 +55,8 @@
    ],
    "img": "covers/hakadha.jpg",
    "free": true,
-   "read": "pdfs/hakadha.bin"
+   "read": "pdfs/hakadha.bin",
+   "size": 20843470
   },
   {
    "id": "nazariya",
@@ -104,7 +105,8 @@
    ],
    "img": "covers/nazariya-2.jpg",
    "free": true,
-   "read": "pdfs/nazariya.bin"
+   "read": "pdfs/nazariya.bin",
+   "size": 17777943
   },
   {
    "id": "mitraqa",

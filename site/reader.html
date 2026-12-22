@@ -60,7 +60,10 @@ let buf;
 try{
   const res=await fetch(book.read);if(!res.ok)throw 0;
   const total=+res.headers.get('content-length')||0;const rd=res.body&&res.body.getReader&&res.body.getReader();
-  if(rd&&total){const out=new Uint8Array(total);let got=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;const p=Math.round(got/total*100);$('#bar i').style.width=p+'%';$('#pct').textContent=p+'%';}buf=out.subarray(0,got);}
+  // the server may send the file compressed: content-length is then smaller than the real size, so collect chunks
+  const est=(book.size||0)||total;
+  if(rd){const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(est){const p=Math.min(99,Math.round(got/est*100));$('#bar i').style.width=p+'%';$('#pct').textContent=p+'%';}}
+    buf=new Uint8Array(got);let o=0;for(const c of parts){buf.set(c,o);o+=c.length;}}
   else buf=new Uint8Array(await res.arrayBuffer());
 }catch(_){return fail('تعذّر تحميل الكتاب. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');}
 const K=new TextEncoder().encode('dar-alamin-read-2026');
