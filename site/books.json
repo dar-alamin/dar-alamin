@@ -101,7 +101,10 @@
    ],
    "img": "covers/nakba.jpg",
    "free": true,
-   "read": "pdfs/nakba.bin",
+   "read": [
+    "pdfs/nakba.part1.bin",
+    "pdfs/nakba.part2.bin"
+   ],
    "size": 32229641
   },
   {
@@ -1048,7 +1051,10 @@
    "ch": [],
    "img": "covers/imtidad.jpg",
    "free": true,
-   "read": "pdfs/imtidad.bin",
+   "read": [
+    "pdfs/imtidad.part1.bin",
+    "pdfs/imtidad.part2.bin"
+   ],
    "size": 39173416
   },
   {
@@ -1445,7 +1451,10 @@
    ],
    "img": "covers/harb.jpg",
    "free": true,
-   "read": "pdfs/harb.bin",
+   "read": [
+    "pdfs/harb.part1.bin",
+    "pdfs/harb.part2.bin"
+   ],
    "size": 33395721
   },
   {
@@ -1740,7 +1749,11 @@
    ],
    "img": "covers/afaq.jpg",
    "free": true,
-   "read": "pdfs/afaq.bin",
+   "read": [
+    "pdfs/afaq.part1.bin",
+    "pdfs/afaq.part2.bin",
+    "pdfs/afaq.part3.bin"
+   ],
    "size": 43075068
   },
   {
@@ -1784,7 +1797,10 @@
    ],
    "img": "covers/judhur.jpg",
    "free": true,
-   "read": "pdfs/judhur.bin",
+   "read": [
+    "pdfs/judhur.part1.bin",
+    "pdfs/judhur.part2.bin"
+   ],
    "size": 23841901
   },
   {

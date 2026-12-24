@@ -51,20 +51,23 @@ $('#back').href='./#'+encodeURIComponent(id);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[sp]$/i.test(e.key)){e.preventDefault();}});
 function fail(t){$('#msg').textContent=t;$('#bar').hidden=true;$('#pct').textContent='';}
 let book;
-try{const d=await (await fetch('books.json',{cache:'no-cache'})).json();book=(d.books||[]).find(b=>b.id===id&&b.free&&b.read);}catch(_){}
+try{const d=await (await fetch('books.json',{cache:'no-cache'})).json();book=(d.books||[]).find(b=>b.id===id&&b.free&&b.read&&b.read.length);}catch(_){}
 if(!book)return fail('هذا الكتاب غير متاح للقراءة.');
 document.title='قراءة: '+book.t+' — دار الأمين';$('#title').textContent=book.t;
 
 // download the book with a progress bar
 let buf;
 try{
-  const res=await fetch(book.read);if(!res.ok)throw 0;
-  const total=+res.headers.get('content-length')||0;const rd=res.body&&res.body.getReader&&res.body.getReader();
-  // the server may send the file compressed: content-length is then smaller than the real size, so collect chunks
-  const est=(book.size||0)||total;
-  if(rd){const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(est){const p=Math.min(99,Math.round(got/est*100));$('#bar i').style.width=p+'%';$('#pct').textContent=p+'%';}}
-    buf=new Uint8Array(got);let o=0;for(const c of parts){buf.set(c,o);o+=c.length;}}
-  else buf=new Uint8Array(await res.arrayBuffer());
+  // a book may be split into several parts (hosts limit file size); fetch them in order
+  const urls=Array.isArray(book.read)?book.read:[book.read];
+  const est=book.size||0;const parts=[];let got=0;
+  for(const u of urls){
+    const res=await fetch(u);if(!res.ok)throw 0;
+    const rd=res.body&&res.body.getReader&&res.body.getReader();
+    if(rd){for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(est){const p=Math.min(99,Math.round(got/est*100));$('#bar i').style.width=p+'%';$('#pct').textContent=p+'%';}}}
+    else{const v=new Uint8Array(await res.arrayBuffer());parts.push(v);got+=v.length;}
+  }
+  buf=new Uint8Array(got);let o=0;for(const c of parts){buf.set(c,o);o+=c.length;}
 }catch(_){return fail('تعذّر تحميل الكتاب. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');}
 const K=new TextEncoder().encode('dar-alamin-read-2026');
 for(let i=0;i<buf.length;i++)buf[i]^=K[i%K.length];
