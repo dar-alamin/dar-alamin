@@ -154,6 +154,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .readcard{display:block;text-decoration:none;background:var(--green,#0b3d2e);color:#fff!important;border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(11,61,46,.25);transition:transform .15s}
 .readcard span{color:rgba(255,255,255,.85)!important}.readcard b{color:#fff!important;display:block;font-size:1.25rem;margin-top:4px}
 .readcard:hover{transform:translateY(-2px)}
+#rcount[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -272,7 +273,7 @@ function bookPage(b){
     <h1>${esc(b.t)}</h1>${b.st?`<p class="lead" style="margin-top:10px">${esc(b.st)}</p>`:''}
     <p>${esc(b.by||'تأليف')} <b>${esc(b.a)}</b></p>
     <ul class="meta">${(b.meta||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
-    ${b.free?`<div class="opts">${b.read?`<a class="readcard" href="reader.html?b=${encodeURIComponent(b.id)}"><span>النسخة الإلكترونية</span><b>📖 اقرأ الكتاب</b></a>`:'<div><span>النسخة الإلكترونية</span><b>تُضاف قريباً</b></div>'}${b.pp?`<div><span>نسخة ورقية مطبوعة</span><b>${esc(fmt(b.pp))} دينار عراقي</b><small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small></div>`:''}</div>
+    ${b.free?`<div class="opts">${b.read?`<a class="readcard" href="reader.html?b=${encodeURIComponent(b.id)}"><span>النسخة الإلكترونية</span><b>📖 اقرأ الكتاب</b><small id="rcount" hidden style="display:block;margin-top:6px;color:rgba(255,255,255,.9);font-size:.85rem"></small></a>`:'<div><span>النسخة الإلكترونية</span><b>تُضاف قريباً</b></div>'}${b.pp?`<div><span>نسخة ورقية مطبوعة</span><b>${esc(fmt(b.pp))} دينار عراقي</b><small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small></div>`:''}</div>
     ${b.pp?`<button class="btn alt" type="button" data-go="buy">اطلب النسخة الورقية</button>`:''}
     <button class="btn alt" type="button" data-share="${esc(b.id)}">مشاركة الكتاب</button>`:`<div class="opts">${o.map(([l,p])=>`<div><span>${esc(l)}</span><b>${esc(p)}</b>${l.includes('ورقية')?`<small style="display:block;margin-top:4px;color:var(--muted,#5a6b63)">تُطلب من ${esc(shop())}</small>`:''}</div>`).join('')||'<div><span>السعر</span><b>عند الطلب</b></div>'}</div>
     <button class="btn" type="button" data-go="buy">اطلب نسختك الآن</button>
@@ -306,6 +307,12 @@ function markNew(){
   t.querySelector('a').addEventListener('click',done);t.querySelector('button').addEventListener('click',done);
   document.body.append(t);
 }
+function readCount(b){
+  const el=document.getElementById('rcount');if(!el||!b.read)return;
+  fetch('https://abacus.jasoncameron.dev/get/dar-alamin-site/read-'+encodeURIComponent(b.id)).then(r=>r.ok?r.json():null).then(d=>{
+    const n=d&&+d.value||0;el.textContent=n?`📖 قُرئ ${n.toLocaleString('ar-IQ')} ${n===1?'مرة':n===2?'مرتين':n<=10?'مرات':'مرة'}`:'📖 كن أول من يقرأ هذا الكتاب';el.hidden=false;
+  }).catch(()=>{el.textContent='📖 كن أول من يقرأ هذا الكتاب';el.hidden=false;});
+}
 function qrPanel(b){return `<div class="qrbox"><canvas id="qrc" width="640" height="760" aria-label="باركود كتاب ${esc(b.t)}"></canvas><div><h3 style="margin:0 0 6px">باركود الكتاب</h3><p style="margin:0 0 14px;color:var(--muted,#5a6b63)">امسح الرمز بكاميرا الهاتف لفتح صفحة هذا الكتاب، أو احفظ الصورة لتنشرها أو تطبعها.</p><button class="btn alt" type="button" id="qrSave">حفظ صورة الباركود</button></div></div>`;}
 function drawQR(b){
   const c=document.getElementById('qrc');if(!c||typeof qrcode!=='function')return;
@@ -324,7 +331,7 @@ const views=['home','books','about','contact'];
 function route(){
   const h=location.hash.slice(1);const bk=books.find(b=>b.id===h);const v=bk?'book':views.includes(h)?h:'home';
   [...views,'book'].forEach(x=>$('#v-'+x).hidden=x!==v);
-  if(bk){$('#bookv').innerHTML=bookPage(bk);drawQR(bk);}
+  if(bk){$('#bookv').innerHTML=bookPage(bk);drawQR(bk);readCount(bk);}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   window.scrollTo(0,0);
 }

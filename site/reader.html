@@ -77,6 +77,8 @@ let pdf;
 try{pdf=await pdfjsLib.getDocument({data:buf,cMapUrl:'vendor/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'vendor/pdfjs/standard_fonts/'}).promise;}
 catch(_){return fail('تعذّر فتح الكتاب.');}
 $('#load').remove();
+// count this reading (once per book per browser session)
+try{const k='dar_r_'+id;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');fetch('https://abacus.jasoncameron.dev/hit/dar-alamin-site/read-'+encodeURIComponent(id)).catch(()=>{});}}catch(_){}
 
 const N=pdf.numPages,first=await pdf.getPage(1),vp1=first.getViewport({scale:1});
 const ratio=vp1.height/vp1.width;
